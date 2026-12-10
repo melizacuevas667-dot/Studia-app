@@ -1,0 +1,227 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#7655db">
+
+<title>STUDIA</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;font-family:Arial,sans-serif;background:#f5f2fc;color:#29233b}
+
+header{background:linear-gradient(135deg,#7655db,#a58af4);color:white;padding:30px 22px;border-radius:0 0 25px 25px}
+
+header h1{font-size:32px;margin:0 0 8px}
+
+main{max-width:650px;margin:auto;padding:18px}
+
+.card{background:white;padding:20px;border-radius:18px;margin-bottom:17px;box-shadow:0 4px 16px #32205b0c}
+
+h2{font-size:19px;margin-top:0}
+
+input{width:100%;padding:14px;border:1px solid #ded7ed;border-radius:11px;margin:7px 0;font-size:15px}
+
+button{border:0;background:#7655db;color:white;padding:12px 17px;border-radius:11px;font-size:14px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.stat{background:#f1edfc;padding:15px;border-radius:13px}
+
+.stat strong{display:block;font-size:25px;color:#7655db}
+
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+
+.task input{width:auto}
+
+.task div{flex:1;overflow-wrap:anywhere}
+
+.done{text-decoration:line-through;color:#999}
+
+footer{text-align:center;color:#817995;padding:20px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>💜 STUDIA</h1>
+
+<p>Aprende. Organiza. Avanza.</p>
+
+</header>
+
+<main>
+
+<section class="card">
+
+<h2>¡Hola, estudiante! 👋</h2>
+
+<p>Bienvenido a tu nuevo espacio académico.</p>
+
+<p>Hoy es un buen día para aprender algo nuevo.</p>
+
+</section>
+
+<section class="card">
+
+<h2>📊 Mi progreso</h2>
+
+<div class="stats">
+
+<div class="stat"><strong id="total">0</strong>Tareas creadas</div>
+
+<div class="stat"><strong id="completed">0</strong>Completadas</div>
+
+</div>
+
+</section>
+
+<section class="card">
+
+<h2>📝 Mis tareas</h2>
+
+<input id="taskInput" placeholder="Escribe una tarea...">
+
+<input id="subjectInput" placeholder="Materia">
+
+<button onclick="addTask()">+ Agregar tarea</button>
+
+<div id="taskList"></div>
+
+</section>
+
+<section class="card">
+
+<h2>🎯 Mi objetivo</h2>
+
+<p>Organizar mis actividades y alcanzar mis metas académicas.</p>
+
+</section>
+
+</main>
+
+<footer>STUDIA © 2026 · Tu futuro comienza aquí.</footer>
+
+<script>
+
+let tasks=JSON.parse(localStorage.getItem("studiaTasks")||"[]");
+
+function save(){
+
+localStorage.setItem("studiaTasks",JSON.stringify(tasks));
+
+}
+
+function addTask(){
+
+let name=document.getElementById("taskInput");
+
+let subject=document.getElementById("subjectInput");
+
+if(!name.value.trim()){alert("Escribe una tarea.");return;}
+
+tasks.push({name:name.value.trim(),subject:subject.value.trim()||"General",done:false});
+
+name.value="";
+
+subject.value="";
+
+save();
+
+render();
+
+}
+
+function toggleTask(i){
+
+tasks[i].done=!tasks[i].done;
+
+save();
+
+render();
+
+}
+
+function deleteTask(i){
+
+tasks.splice(i,1);
+
+save();
+
+render();
+
+}
+
+function render(){
+
+let list=document.getElementById("taskList");
+
+list.innerHTML="";
+
+tasks.forEach((task,i)=>{
+
+let item=document.createElement("div");
+
+item.className="task";
+
+let check=document.createElement("input");
+
+check.type="checkbox";
+
+check.checked=task.done;
+
+check.addEventListener("change",()=>toggleTask(i));
+
+let details=document.createElement("div");
+
+let name=document.createElement("div");
+
+name.textContent=task.name;
+
+if(task.done)name.className="done";
+
+let subject=document.createElement("small");
+
+subject.textContent=task.subject;
+
+details.append(name,subject);
+
+let remove=document.createElement("button");
+
+remove.textContent="Eliminar";
+
+remove.addEventListener("click",()=>deleteTask(i));
+
+item.append(check,details,remove);
+
+list.append(item);
+
+});
+
+document.getElementById("total").textContent=tasks.length;
+
+document.getElementById("completed").textContent=tasks.filter(t=>t.done).length;
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
